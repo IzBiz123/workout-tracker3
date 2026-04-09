@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workout Tracker</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #ffffff;
+  margin: 0;
+  padding: 10px;
+}
+
+h1 {
+  text-align: center;
+}
+
+.container {
+  max-width: 500px;
+  margin: auto;
+}
+
+.card {
+  background: #f8f8f8;
+  padding: 15px;
+  margin: 10px 0;
+  border-radius: 10px;
+}
+
+button {
+  padding: 10px;
+  border: none;
+  background: black;
+  color: white;
+  border-radius: 8px;
+  width: 100%;
+  margin-top: 5px;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 8px;
+  margin-top: 5px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+.progress-bar {
+  height: 20px;
+  background: #ddd;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.progress {
+  height: 100%;
+  background: black;
+  width: 0%;
+  transition: width 0.3s;
+}
+
+/* Banner Notification */
+#banner {
+  position: fixed;
+  top: -100px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: black;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 10px;
+  transition: top 0.5s;
+  z-index: 999;
+}
+</style>
+</head>
+
+<body>
+
+<div id="banner"></div>
+
+<div class="container">
+
+<h1>Workout Tracker</h1>
+
+<!-- XP -->
+<div class="card">
+  <h3>Level: <span id="level">1</span></h3>
+  <div class="progress-bar">
+    <div class="progress" id="xpBar"></div>
+  </div>
+</div>
+
+<!-- Workout -->
+<div class="card">
+  <h3>Workout</h3>
+  <textarea id="workoutInput" placeholder="Paste your workout here..."></textarea>
+  <button onclick="saveWorkout()">Save Workout</button>
+</div>
+
+<div class="card">
+  <h3>Exercises</h3>
+  <div id="exerciseList"></div>
+</div>
+
+<!-- Notification -->
+<div class="card">
+  <h3>Create Notification</h3>
+  <input id="sender" placeholder="Who is it from?">
+  <input id="message" placeholder="Message">
+  <button onclick="setNotification()">Set Notification</button>
+</div>
+
+</div>
+
+<script>
+let xp = localStorage.getItem("xp") ? parseInt(localStorage.getItem("xp")) : 0;
+let level = localStorage.getItem("level") ? parseInt(localStorage.getItem("level")) : 1;
+
+function saveData() {
+  localStorage.setItem("xp", xp);
+  localStorage.setItem("level", level);
+}
+
+function showBanner(text) {
+  let banner = document.getElementById("banner");
+  banner.innerText = text;
+  banner.style.top = "20px";
+
+  setTimeout(() => {
+    banner.style.top = "-100px";
+  }, 3000);
+}
+
+function updateXP(amount) {
+  xp += amount;
+
+  if (xp >= 100) {
+    xp = 0;
+    level++;
+    showBanner("🎉 Level Up!");
+  }
+
+  document.getElementById("level").innerText = level;
+  document.getElementById("xpBar").style.width = xp + "%";
+
+  saveData();
+}
+
+function saveWorkout() {
+  let workoutText = document.getElementById("workoutInput").value;
+  localStorage.setItem("workout", workoutText);
+
+  renderExercises(workoutText);
+}
+
+function renderExercises(workoutText) {
+  let exercises = workoutText.split("\n");
+  let list = document.getElementById("exerciseList");
+  list.innerHTML = "";
+
+  exercises.forEach((ex, index) => {
+    if (ex.trim() !== "") {
+      let div = document.createElement("div");
+
+      let checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+
+      // Load saved state
+      let saved = localStorage.getItem("ex_" + index);
+      if (saved === "true") checkbox.checked = true;
+
+      checkbox.onchange = () => {
+        localStorage.setItem("ex_" + index, checkbox.checked);
+
+        if (checkbox.checked) {
+          updateXP(20);
+        }
+      };
+
+      div.appendChild(checkbox);
+      div.appendChild(document.createTextNode(" " + ex));
+
+      list.appendChild(div);
+    }
+  });
+}
+
+function setNotification() {
+  let sender = document.getElementById("sender").value;
+  let message = document.getElementById("message").value;
+
+  setTimeout(() => {
+    showBanner(sender + ": " + message);
+  }, 5000);
+}
+
+// Load saved data on startup
+document.getElementById("level").innerText = level;
+document.getElementById("xpBar").style.width = xp + "%";
+
+let savedWorkout = localStorage.getItem("workout");
+if (savedWorkout) {
+  document.getElementById("workoutInput").value = savedWorkout;
+  renderExercises(savedWorkout);
+}
+</script>
+
+</body>
+</html>
